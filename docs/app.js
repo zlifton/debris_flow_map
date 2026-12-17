@@ -65,17 +65,38 @@ function baseStyle() {
 const status = document.getElementById('status');
 const attrs = {}; // attrs[layerId] -> Map(fid -> full attribute set)
 
-const map = new maplibregl.Map({
-  container: 'map',
-  attributionControl: false,
-  bounds: [[-115.24, 44.14], [-115.09, 44.29]],
-  fitBoundsOptions: { padding: 30 },
-  style: baseStyle(),
-});
-map.addControl(new maplibregl.AttributionControl({
-  compact: true,
-  customAttribution: 'Debris-flow mapping: Idaho Geological Survey; hazard model: USGS (King and others, 2025)',
-}));
+const VIEW = { bounds: [[-115.24, 44.14], [-115.09, 44.29]], fitBoundsOptions: { padding: 30 } };
+const EMPTY_STYLE = { version: 8, sources: {}, layers: [] };
+
+// Three stacked maps share one camera (see index.html):
+//   baseMap  (bottom)  basemap, plus the left-hand image
+//   rightMap (middle)  the right-hand image, clipped by CSS to the right of the swipe line
+//   map      (top)     transparent: vector layers, popups, controls and all mouse/touch input
+const map = new maplibregl.Map({ container: 'map', attributionControl: false, style: EMPTY_STYLE, ...VIEW });
+const baseMap = new maplibregl.Map({ container: 'map-base', attributionControl: false,
+  interactive: false, style: baseStyle(), ...VIEW });
+const rightMap = new maplibregl.Map({ container: 'map-right', attributionControl: false,
+  interactive: false, style: EMPTY_STYLE, ...VIEW });
+
+function syncCamera() {
+  const camera = { center: map.getCenter(), zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch() };
+  baseMap.jumpTo(camera);
+  rightMap.jumpTo(camera);
+}
+map.on('move', syncCamera);
+map.on('load', syncCamera);
+
+// Credits line replaces MapLibre's attribution control, because the basemap lives in another map.
+const state = { basemap: BASEMAPS[0].id, planet: false };
+function updateCredits() {
+  const base = BASEMAPS.find((b) => b.id === state.basemap).attribution;
+  document.getElementById('credits').innerHTML = [
+    base,
+    state.planet ? 'Imagery &copy; 2026 Planet Labs Inc.' : '',
+    'Data: Idaho Geological Survey; USGS (King and others, 2025); NOAA MRMS',
+  ].filter(Boolean).join(' | ');
+}
+updateCredits();
 map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
 map.addControl(new maplibregl.ScaleControl(), 'bottom-left');
 
@@ -148,11 +169,64 @@ function radioGroup(title, name, options, selected, onChange) {
 }
 
 panel.prepend(radioGroup('Basemap', 'basemap', BASEMAPS, BASEMAPS[0].id, (id) => {
-  BASEMAPS.forEach((b) => map.setLayoutProperty(`base-${b.id}`, 'visibility', b.id === id ? 'visible' : 'none'));
+  BASEMAPS.forEach((b) => baseMap.setLayoutProperty(`base-${b.id}`, 'visibility', b.id === id ? 'visible' : 'none'));
+  state.basemap = id;
+  updateCredits();
 }));
 
-// Planet imagery is local only. tiles/imagery.json is written by scripts/03_imagery.py.
-// If it is missing (for example on a public build), this section simply does not appear.
+// Jump to a site. These bounds are eyeballed from the paths layer; adjust if needed.
+const SITES = [
+  { title: 'SH-21 (mileposts 102.8-103.8)', bounds: [[-115.245, 44.262], [-115.195, 44.292]] },
+  { title: 'Grandjean area', bounds: [[-115.24, 44.14], [-115.09, 44.23]] },
+];
+const sites = document.createElement('fieldset');
+const sitesLegend = document.createElement('legend');
+sitesLegend.textContent = 'Go to site';
+const siteRow = document.createElement('div');
+siteRow.className = 'sites';
+SITES.forEach((site) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = site.title;
+  button.addEventListener('click', () => map.fitBounds(site.bounds, { padding: 30 }));
+  siteRow.append(button);
+});
+sites.append(sitesLegend, siteRow);
+panel.prepend(sites);
+
+// ---- Imagery (local only) ----
+// tiles/imagery.json is written by scripts/03_imagery.py. If it is missing (for example on a
+// public build) this section simply does not appear.
+// Two pickers: left image and right image. With both set, a swipe line splits the view.
+const swipe = document.getElementById('swipe'); // range input, 0-100
+const divider = document.getElementById('divider'); // the draggable line
+const rightEl = document.getElementById('map-right');
+
+function setSwipe(percent) {
+  rightEl.style.clipPath = `inset(0 0 0 ${percent}%)`; // hide the right map left of the line
+  divider.style.left = `${percent}%`;
+}
+swipe.addEventListener('input', () => setSwipe(Number(swipe.value)));
+divider.addEventListener('pointerdown', (e) => divider.setPointerCapture(e.pointerId));
+divider.addEventListener('pointermove', (e) => {
+  if (!divider.hasPointerCapture(e.pointerId)) return;
+  const box = rightEl.getBoundingClientRect();
+  const percent = Math.min(100, Math.max(0, ((e.clientX - box.left) / box.width) * 100));
+  swipe.value = percent;
+  setSwipe(percent);
+});
+
+const ready = (m) => new Promise((resolve) => (m.isStyleLoaded() ? resolve() : m.once('idle', resolve)));
+
+function picker(text, options) {
+  const label = document.createElement('label');
+  label.className = 'pick';
+  const select = document.createElement('select');
+  options.forEach((o) => select.add(new Option(o.title, o.id)));
+  label.append(text, select);
+  return { label, select };
+}
+
 async function loadImagery() {
   let list;
   try {
@@ -162,25 +236,50 @@ async function loadImagery() {
   } catch (err) {
     return;
   }
-  const below = LAYERS.find((l) => map.getLayer(l.id)); // keep imagery under the vector layers
+  await Promise.all([baseMap, rightMap].map(ready));
+
+  // Every image is added (hidden) to both small maps; the pickers decide which one shows where.
   list.forEach((img) => {
-    map.addSource(img.id, {
+    const source = {
       type: 'raster', tileSize: 256, minzoom: img.minzoom, maxzoom: img.maxzoom, bounds: img.bounds,
-      tiles: [`tiles/${img.id}/{z}/{x}/{y}.png`], attribution: 'Imagery &copy; 2026 Planet Labs Inc.',
+      tiles: [`tiles/${img.id}/{z}/{x}/{y}.png`],
+    };
+    [baseMap, rightMap].forEach((m) => {
+      m.addSource(img.id, source);
+      m.addLayer({ id: img.id, type: 'raster', source: img.id, layout: { visibility: 'none' } });
     });
-    map.addLayer({ id: img.id, type: 'raster', source: img.id, layout: { visibility: 'none' } }, below && below.id);
   });
+
+  const options = [{ id: '', title: 'None' }, ...list.map((i) => ({ id: i.id, title: i.label }))];
+  const left = picker('Left (earlier)', options);
+  const right = picker('Right (later)', options);
   const credit = document.createElement('p');
   credit.className = 'credit';
   credit.hidden = true;
   credit.textContent = 'Imagery \u00A9 2026 Planet Labs Inc. Planet Team, 2026, Planet Application Program ' +
     'Interface: In Space for Life on Earth. San Francisco, CA. https://api.planet.com';
-  const options = [{ id: 'none', title: 'Off' }, ...list.map((i) => ({ id: i.id, title: i.label }))];
-  const set = radioGroup('Planet imagery (local copy only)', 'imagery', options, 'none', (id) => {
-    list.forEach((i) => map.setLayoutProperty(i.id, 'visibility', i.id === id ? 'visible' : 'none'));
-    credit.hidden = id === 'none';
-  });
-  set.append(credit);
+
+  function update() {
+    const l = left.select.value;
+    const r = right.select.value;
+    list.forEach((i) => {
+      baseMap.setLayoutProperty(i.id, 'visibility', i.id === l ? 'visible' : 'none');
+      rightMap.setLayoutProperty(i.id, 'visibility', i.id === r ? 'visible' : 'none');
+    });
+    document.getElementById('compare').hidden = !(l && r); // swipe controls only when both are set
+    if (l && r) setSwipe(Number(swipe.value));
+    else setSwipe(r ? 0 : 100); // a lone right image shows full width
+    state.planet = Boolean(l || r);
+    credit.hidden = !state.planet;
+    updateCredits();
+  }
+  left.select.addEventListener('change', update);
+  right.select.addEventListener('change', update);
+
+  const set = document.createElement('fieldset');
+  const legend = document.createElement('legend');
+  legend.textContent = 'Planet imagery (local copy only)';
+  set.append(legend, left.label, right.label, credit);
   panel.append(set);
 }
 

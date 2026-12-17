@@ -11,7 +11,16 @@
 <body>
   <a class="skip" href="#panel">Skip to layer controls</a>
   <main>
+    <div id="map-base" aria-hidden="true"></div>
+    <div id="map-right" aria-hidden="true"></div>
     <div id="map" aria-label="Map of debris flows along State Highway 21 near Grandjean, Idaho"></div>
+    <div id="compare" hidden>
+      <div id="divider" aria-hidden="true"><span class="handle"></span></div>
+      <label class="swipe-bar">Swipe position: left image on the left, right image on the right
+        <input type="range" id="swipe" min="0" max="100" step="1" value="50">
+      </label>
+    </div>
+    <p id="credits"></p>
     <details id="panel" open>
       <summary>Layers</summary>
       <h1>SH-21 debris flows, July 2026</h1>
