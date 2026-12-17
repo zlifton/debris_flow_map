@@ -10,4 +10,4 @@
 | Basemaps: USGS Topo, USGS Imagery | USGS The National Map, basemap.nationalmap.gov | Public domain; no use restrictions stated on the service pages. |
 | Planet imagery (Jul 11, 20, 24, 2026) | Planet Team, 2026, Planet Application Program Interface: In Space for Life on Earth. San Francisco, CA. https://api.planet.com | **Local use only.** Education and Research Program terms; public hosting not cleared. Show "Imagery © 2026 Planet Labs Inc." with the imagery. Never commit tiles or GeoTIFFs. |
 
-Not in the app yet: soil burn severity (USFS BAER; classified data not provided).
+Burn severity (provisional): USGS / USDA Forest Service BAER imagery support, Provisional IA, 6-class dNBR raster (event ID4415011520520240725; pre-fire image 2023-09-14 and post-fire image 2024-09-24, from the file name). US federal data; confirm terms on the Burn Severity Portal. This is not the final BAER soil burn severity map.

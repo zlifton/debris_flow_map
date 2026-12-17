@@ -18,6 +18,10 @@ const MRMS_NOTE = 'Radar-based estimate on 0.01-degree cells (about 1 km), not a
 
 // Listed bottom to top: this is also the drawing order.
 const LAYERS = [
+  { id: 'sbs', group: GROUPS[2], title: 'Burn severity, provisional satellite estimate (2024)', type: 'image',
+    swatch: 'linear-gradient(90deg, #efedf5, #807dba, #4a1486)',
+    note: 'dNBR 6-class product from the initial assessment (Provisional IA), 30 m pixels. Not the final, field-adjusted BAER soil burn severity map. No popups.',
+    paint: { 'raster-opacity': 0.7, 'raster-resampling': 'nearest' } },
   { id: 'mrms', group: GROUPS[0], title: 'Radar rainfall, 3 h to 6 PM MDT July 22 (NOAA MRMS)', type: 'fill',
     swatch: 'linear-gradient(90deg, #e8f3b8, #5cbfc9, #3a5ea8)', note: MRMS_NOTE,
     paint: { 'fill-opacity': 0.7, 'fill-color': ['step', ['get', 'precip_mm_3h'], 'rgba(0,0,0,0)',
@@ -93,7 +97,7 @@ function updateCredits() {
   document.getElementById('credits').innerHTML = [
     base,
     state.planet ? 'Imagery &copy; 2026 Planet Labs Inc.' : '',
-    'Data: Idaho Geological Survey; USGS (King and others, 2025); NOAA MRMS',
+    'Data: Idaho Geological Survey; USGS (King and others, 2025); NOAA MRMS; USGS/USDA Forest Service burn severity',
   ].filter(Boolean).join(' | ');
 }
 updateCredits();
@@ -103,6 +107,28 @@ map.addControl(new maplibregl.ScaleControl(), 'bottom-left');
 // Load a layer's GeoJSON once, and put it just under the next layer above it.
 async function ensureLayer(layer, index) {
   if (map.getSource(layer.id)) return;
+  if (layer.type === 'image') { // a colored picture placed on the map, not a vector layer
+    const res = await fetch(`data/${layer.id}.json`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const meta = await res.json();
+    map.addSource(layer.id, { type: 'image', url: `data/${layer.id}.png`, coordinates: meta.coordinates });
+    const next = LAYERS.slice(index + 1).find((l) => map.getLayer(l.id));
+    map.addLayer({ id: layer.id, source: layer.id, type: 'raster', paint: layer.paint }, next && next.id);
+    meta.classes.forEach((c) => { // legend rows come from the data file
+      const li = document.createElement('li');
+      const chip = document.createElement('span');
+      chip.className = 'swatch';
+      chip.style.background = c.color;
+      chip.setAttribute('aria-hidden', 'true');
+      li.append(chip, c.name);
+      layer.legendEl.append(li);
+    });
+    const note = document.createElement('li');
+    note.className = 'note';
+    note.textContent = layer.note;
+    layer.legendEl.append(note);
+    return;
+  }
   const res = await fetch(`data/${layer.id}.geojson`);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const data = await res.json();
@@ -136,11 +162,18 @@ GROUPS.forEach((group) => {
     sw.setAttribute('aria-hidden', 'true');
     label.append(box, sw, layer.title);
     set.append(label);
+    if (layer.type === 'image') { // legend list, filled in when the layer first loads
+      layer.legendEl = document.createElement('ul');
+      layer.legendEl.className = 'legend';
+      layer.legendEl.hidden = !layer.on;
+      set.append(layer.legendEl);
+    }
     box.addEventListener('change', async () => {
       status.textContent = '';
       try {
         if (box.checked) await ensureLayer(layer, index);
         map.setLayoutProperty(layer.id, 'visibility', box.checked ? 'visible' : 'none');
+        if (layer.legendEl) layer.legendEl.hidden = !box.checked;
       } catch (err) {
         box.checked = false;
         showError(layer, err);
@@ -295,7 +328,7 @@ map.on('load', () => {
 // Find visible features near a point (6 px tolerance so thin lines are easy to hit).
 function featuresAt(point) {
   const r = 6;
-  const ids = LAYERS.map((l) => l.id).filter(
+  const ids = LAYERS.filter((l) => l.type !== 'image').map((l) => l.id).filter(
     (id) => map.getLayer(id) && map.getLayoutProperty(id, 'visibility') !== 'none');
   if (!ids.length) return [];
   return map.queryRenderedFeatures(

@@ -24,3 +24,9 @@
 ## v0.4 (in progress) - 2026-12-16
 - Added the "What this map does and doesn't tell you" panel (R3): opens on every load, reopens from the Layers panel. Text is in docs/LIMITS.md (single source for the app and the repository), drawn from Staff Report 26-04 and the IGS data disclaimer.
 - Not yet tested. No automated tests yet.
+
+## v0.5 (in progress) - 2026-12-16
+- Added the burn severity layer from the dnbr6 raster, shown as a colored image with a legend (off by default). Script: scripts/04_sbs.py.
+- Scope note: the raster supplied is the provisional initial-assessment 6-class dNBR product, not the final BAER soil burn severity map. The layer is labeled "provisional satellite estimate" and LIMITS.md says so.
+- Class names are not applied until confirmed from the raster legend; the script stops instead of guessing.
+- Not yet run or tested.

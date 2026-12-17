@@ -12,6 +12,7 @@ An interactive web map of the July 2026 post-wildfire debris flows along State H
 | Debris-flow paths (from satellite imagery) | Observed, July 2026 | IGS |
 | Radar rainfall, 3 hours to 6 PM MDT July 22 | Estimated from radar | NOAA MRMS |
 | Wapiti fire perimeter (2024) | Context | USGS |
+| Burn severity, provisional satellite estimate (dNBR, 2024) | Context; not the final BAER map | USGS / USDA Forest Service |
 | Channel segment and basin combined hazard at 24 mm/h | **Modeled** (2024 assessment, not an observation) | USGS |
 | Planet imagery, Jul 11 / 20 / 24, 2026 (Grandjean area), with swipe comparison | Observed; **local copy only** | Planet |
 
@@ -26,13 +27,13 @@ Click any feature for its attributes. Basemaps: OpenTopoMap (default), OpenStree
 | R3 "What this map does and doesn't tell you" panel | Built (v0.4), not yet tested; text in docs/LIMITS.md, shown on load, reopen from the Layers panel |
 | R4 Sources and licenses | DATA_SOURCES.md filled in; credits shown in the app |
 
-Roadmap: v0.1 vectors and popups (done), v0.2 basemaps, rainfall, local imagery (done), v0.3 swipe comparison (done), v0.4 limits panel (built, untested), v1.0 tests, documentation and deployment. See RELEASE_LOG.md.
+Roadmap: v0.1 vectors and popups (done), v0.2 basemaps, rainfall, local imagery (done), v0.3 swipe comparison (done), v0.4 limits panel (done), v0.5 burn severity layer, v1.0 tests, documentation and deployment. See RELEASE_LOG.md.
 
 ## Run it locally
 
 You need Python 3 with `geopandas`, `shapely` and `rasterio`. Imagery tiling also needs GDAL, which is easiest in a separate conda environment (`conda create -n gdaltools -c conda-forge gdal`).
 
-1. Put the original inputs in `data/raw/` (not in the repository): five shapefiles (`Debris_Flow_Deposits`, `Debris_Flow_Paths`, `wap2024-perimeter`, `wap2024-segments`, `wap2024-basins`) and the MRMS `.grib2` file. Keep each shapefile's `.shx`, `.dbf` and `.prj` beside it.
+1. Put the original inputs in `data/raw/` (not in the repository): five shapefiles (`Debris_Flow_Deposits`, `Debris_Flow_Paths`, `wap2024-perimeter`, `wap2024-segments`, `wap2024-basins`) the MRMS `.grib2` file, and the burn severity `..._dnbr6.tif`. Keep each shapefile's `.shx`, `.dbf` and `.prj` beside it.
 2. `python scripts/01_vectors.py` and `python scripts/02_mrms.py` write `docs/data/*.geojson`.
 3. Optional, local only: put the Planet `.tif` files in `data/raw/planet/`, make tiles with `python -m osgeo_utils.gdal2tiles --xyz -z 10-15 -w none -x --processes 4 <image>.tif docs/tiles/planet-<YYYYMMDD>` (one per image, run in the GDAL environment), then run `python scripts/03_imagery.py` to write `docs/tiles/imagery.json`.
 4. `python -m http.server -d docs 8000`, then open http://localhost:8000. Stop the server with Ctrl+C.
@@ -53,6 +54,7 @@ docs/tiles/  local Planet tiles (never committed)
 - `01_vectors.py` reprojects to WGS84, repairs invalid polygons, lightly simplifies the USGS layers, trims them to the 24 mm/h scenario fields, recomputes deposit and path lengths and areas in UTM (the originals were measured in Web Mercator, which distorts size), and adds a feature ID (`fid`). Original fields are kept for the observed layers.
 - `02_mrms.py` crops the national rainfall grid to the study area and writes each cell as a polygon with its value.
 - `03_imagery.py` writes the imagery list used by the app after the tiles are made.
+- `04_sbs.py` colors the burn severity raster and writes `docs/data/sbs.png`. Its first run prints class counts and stops until the class names are filled in; it never guesses them.
 
 ## How the swipe works
 

@@ -74,3 +74,8 @@ dialog#limits::backdrop { background: rgba(23, 35, 45, .6); }
 #limits ul { padding-left: 1.2rem; margin: .25rem 0; }
 #limits form { margin-top: .75rem; }
 #limits form button { font: inherit; padding: .5rem 1rem; cursor: pointer; }
+
+/* Burn severity legend */
+.legend { list-style: none; margin: 0 0 .4rem 1.6rem; padding: 0; font-size: .8rem; }
+.legend li { display: flex; gap: .4rem; align-items: center; padding: .1rem 0; }
+.legend .note { display: block; color: var(--muted); font-size: .75rem; }
