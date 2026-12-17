@@ -1,15 +1,13 @@
 # Data sources
 
-Licenses marked TO CONFIRM have not been checked yet. Do not publish until each is filled in.
-
 | Layer | Source | License / terms |
 |---|---|---|
-| Debris-flow deposits (ground-mapped) | Idaho Geological Survey, Staff Report 26-04 (Lifton, 2026) | TO CONFIRM with IGS |
-| Debris-flow paths (from Planet imagery) | Idaho Geological Survey, Staff Report 26-04 | TO CONFIRM with IGS; derived from Planet imagery, so check Planet terms |
-| Wapiti fire perimeter (wap2024-perimeter) | USGS, 2024 Post-Wildfire Debris-Flow Hazard Assessments (King and others, 2025), https://doi.org/10.5066/P13GTMAX | TO CONFIRM |
-| Hazard segments and basins | Same USGS data release | TO CONFIRM |
-| Basemap | OpenStreetMap contributors, tile.openstreetmap.org | ODbL data; tile usage policy: recheck before publishing |
+| Debris-flow deposits, debris-flow paths | Idaho Geological Survey, Staff Report 26-04 (Lifton, 2026) | Public domain (confirmed by the author, an IGS staff member; IGS is a state agency). Use subject to the IGS data disclaimer. |
+| Wapiti fire perimeter, hazard segments and basins | USGS, 2024 Post-Wildfire Debris-Flow Hazard Assessments (King and others, 2025), https://doi.org/10.5066/P13GTMAX | US federal data, public domain. Confirm on the data release page. |
+| Radar rainfall (MRMS 3-hour QPE, Pass 1) | NOAA, Multi-Radar/Multi-Sensor System, https://registry.opendata.aws/noaa-mrms-pds (accessed July 28, 2026 per the report) | US federal data. Confirm terms on the registry page. |
+| Basemap: OpenTopoMap | tile.opentopomap.org; map data OpenStreetMap contributors and SRTM | Tiles CC-BY-SA 3.0; must credit OpenTopoMap. Operator asks larger projects to contact them. |
+| Basemap: OpenStreetMap | tile.openstreetmap.org | ODbL data; tile usage policy applies (attribution, Referer header, no heavy use). |
+| Basemaps: USGS Topo, USGS Imagery | USGS The National Map, basemap.nationalmap.gov | Public domain; no use restrictions stated on the service pages. |
+| Planet imagery (Jul 11, 20, 24, 2026) | Planet Team, 2026, Planet Application Program Interface: In Space for Life on Earth. San Francisco, CA. https://api.planet.com | **Local use only.** Education and Research Program terms; public hosting not cleared. Show "Imagery © 2026 Planet Labs Inc." with the imagery. Never commit tiles or GeoTIFFs. |
 
-Not yet in the app: soil burn severity (USFS BAER), MRMS rainfall (NOAA), Planet imagery
-(Planet Team, 2026, Planet Application Program Interface: In Space for Life on Earth. San Francisco, CA. https://api.planet.com;
-also needs "Imagery © 2026 Planet Labs Inc." next to the imagery; public hosting not yet cleared).
+Not in the app yet: soil burn severity (USFS BAER; classified data not provided).

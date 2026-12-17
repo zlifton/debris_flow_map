@@ -13,8 +13,15 @@ const GROUPS = [
   'Context',
 ];
 
+const MRMS_NOTE = 'Radar-based estimate on 0.01-degree cells (about 1 km), not a gauge measurement. ' +
+  'Cells under 3 mm are drawn transparent. Source: NOAA MRMS MultiSensor QPE 3-hour, Pass 1.';
+
 // Listed bottom to top: this is also the drawing order.
 const LAYERS = [
+  { id: 'mrms', group: GROUPS[0], title: 'Radar rainfall, 3 h to 6 PM MDT July 22 (NOAA MRMS)', type: 'fill',
+    swatch: 'linear-gradient(90deg, #e8f3b8, #5cbfc9, #3a5ea8)', note: MRMS_NOTE,
+    paint: { 'fill-opacity': 0.7, 'fill-color': ['step', ['get', 'precip_mm_3h'], 'rgba(0,0,0,0)',
+      3, '#e8f3b8', 6, '#bfe6b8', 9, '#8fd4c0', 12, '#5cbfc9', 15, '#3d9fcc', 18, '#3a7fc4', 21, '#3a5ea8'] } },
   { id: 'basins', group: GROUPS[1], title: 'Basin combined hazard, 24 mm/h', type: 'fill',
     swatch: HAZARD_SWATCH, note: USGS_NOTE, paint: { 'fill-color': HAZARD, 'fill-opacity': 0.3 } },
   { id: 'segments', group: GROUPS[1], title: 'Channel segment combined hazard, 24 mm/h', type: 'line',
@@ -27,6 +34,34 @@ const LAYERS = [
     swatch: '#0b6fb8', paint: { 'fill-color': '#0b6fb8', 'fill-opacity': 0.6, 'fill-outline-color': '#08436f' } },
 ];
 
+const OSM_CREDIT = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+// First entry is the default. All are free and need no API key.
+const BASEMAPS = [
+  { id: 'topo', title: 'OpenTopoMap (terrain)', maxzoom: 17,
+    tiles: ['https://tile.opentopomap.org/{z}/{x}/{y}.png'],
+    attribution: `${OSM_CREDIT}, SRTM; style &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)` },
+  { id: 'osm', title: 'OpenStreetMap', maxzoom: 19,
+    tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], attribution: OSM_CREDIT },
+  { id: 'usgstopo', title: 'USGS Topo', maxzoom: 16,
+    tiles: ['https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}'],
+    attribution: 'USGS The National Map' },
+  { id: 'usgsimagery', title: 'USGS Imagery', maxzoom: 16,
+    tiles: ['https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}'],
+    attribution: 'USDA, USGS The National Map: Orthoimagery' },
+];
+
+// One raster layer per basemap; only the selected one is visible (hidden ones load no tiles).
+function baseStyle() {
+  const sources = {};
+  const layers = [];
+  BASEMAPS.forEach((b, i) => {
+    sources[b.id] = { type: 'raster', tileSize: 256, tiles: b.tiles, maxzoom: b.maxzoom, attribution: b.attribution };
+    layers.push({ id: `base-${b.id}`, type: 'raster', source: b.id,
+      layout: { visibility: i === 0 ? 'visible' : 'none' } });
+  });
+  return { version: 8, sources, layers };
+}
+
 const status = document.getElementById('status');
 const attrs = {}; // attrs[layerId] -> Map(fid -> full attribute set)
 
@@ -35,17 +70,7 @@ const map = new maplibregl.Map({
   attributionControl: false,
   bounds: [[-115.24, 44.14], [-115.09, 44.29]],
   fitBoundsOptions: { padding: 30 },
-  style: {
-    version: 8,
-    sources: {
-      osm: {
-        type: 'raster', tileSize: 256, maxzoom: 19,
-        tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-      },
-    },
-    layers: [{ id: 'osm', type: 'raster', source: 'osm' }],
-  },
+  style: baseStyle(),
 });
 map.addControl(new maplibregl.AttributionControl({
   compact: true,
@@ -103,9 +128,66 @@ GROUPS.forEach((group) => {
   });
   panel.append(set);
 });
+// A group of radio buttons (one choice at a time).
+function radioGroup(title, name, options, selected, onChange) {
+  const set = document.createElement('fieldset');
+  const legend = document.createElement('legend');
+  legend.textContent = title;
+  set.append(legend);
+  options.forEach((o) => {
+    const label = document.createElement('label');
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.name = name;
+    radio.checked = o.id === selected;
+    radio.addEventListener('change', () => onChange(o.id));
+    label.append(radio, o.title);
+    set.append(label);
+  });
+  return set;
+}
+
+panel.prepend(radioGroup('Basemap', 'basemap', BASEMAPS, BASEMAPS[0].id, (id) => {
+  BASEMAPS.forEach((b) => map.setLayoutProperty(`base-${b.id}`, 'visibility', b.id === id ? 'visible' : 'none'));
+}));
+
+// Planet imagery is local only. tiles/imagery.json is written by scripts/03_imagery.py.
+// If it is missing (for example on a public build), this section simply does not appear.
+async function loadImagery() {
+  let list;
+  try {
+    const res = await fetch('tiles/imagery.json');
+    if (!res.ok) return;
+    list = await res.json();
+  } catch (err) {
+    return;
+  }
+  const below = LAYERS.find((l) => map.getLayer(l.id)); // keep imagery under the vector layers
+  list.forEach((img) => {
+    map.addSource(img.id, {
+      type: 'raster', tileSize: 256, minzoom: img.minzoom, maxzoom: img.maxzoom, bounds: img.bounds,
+      tiles: [`tiles/${img.id}/{z}/{x}/{y}.png`], attribution: 'Imagery &copy; 2026 Planet Labs Inc.',
+    });
+    map.addLayer({ id: img.id, type: 'raster', source: img.id, layout: { visibility: 'none' } }, below && below.id);
+  });
+  const credit = document.createElement('p');
+  credit.className = 'credit';
+  credit.hidden = true;
+  credit.textContent = 'Imagery \u00A9 2026 Planet Labs Inc. Planet Team, 2026, Planet Application Program ' +
+    'Interface: In Space for Life on Earth. San Francisco, CA. https://api.planet.com';
+  const options = [{ id: 'none', title: 'Off' }, ...list.map((i) => ({ id: i.id, title: i.label }))];
+  const set = radioGroup('Planet imagery (local copy only)', 'imagery', options, 'none', (id) => {
+    list.forEach((i) => map.setLayoutProperty(i.id, 'visibility', i.id === id ? 'visible' : 'none'));
+    credit.hidden = id === 'none';
+  });
+  set.append(credit);
+  panel.append(set);
+}
+
 if (window.innerWidth < 700) document.getElementById('panel').open = false;
 
 map.on('load', () => {
+  loadImagery();
   LAYERS.forEach((layer, index) => {
     if (layer.on) ensureLayer(layer, index).catch((err) => showError(layer, err));
   });
