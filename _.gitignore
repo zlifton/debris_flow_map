@@ -1,0 +1,8 @@
+# Raw inputs and Planet imagery stay local (license, size, and internal paths)
+data/raw/
+data/planet/
+inventory*.txt
+*.tif
+*.ovr
+*.grib2
+__pycache__/
