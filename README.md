@@ -13,7 +13,7 @@ An interactive web map of the July 2026 post-wildfire debris flows along State H
 | Radar rainfall, 3 hours to 6 PM MDT July 22 | Estimated from radar | NOAA MRMS |
 | Wapiti fire perimeter (2024) | Context | USGS |
 | Channel segment and basin combined hazard at 24 mm/h | **Modeled** (2024 assessment, not an observation) | USGS |
-| Planet imagery, Jul 11 / 20 / 24, 2026, with swipe comparison | Observed; **local copy only** | Planet |
+| Planet imagery, Jul 11 / 20 / 24, 2026 (Grandjean area), with swipe comparison | Observed; **local copy only** | Planet |
 
 Click any feature for its attributes. Basemaps: OpenTopoMap (default), OpenStreetMap, USGS Topo, USGS Imagery.
 
@@ -21,12 +21,12 @@ Click any feature for its attributes. Basemaps: OpenTopoMap (default), OpenStree
 
 | Requirement | State |
 |---|---|
-| R1 Compare imagery at a site | Swipe built (v0.3), not yet tested; works locally only |
+| R1 Compare imagery at a site | Swipe built and tested locally by the author (v0.3); imagery stays local only; no automated test yet |
 | R2 Attribute popups | Implemented; formal 10-feature check planned for v1.0 |
-| R3 "What this map does and doesn't tell you" panel | Not built yet (planned v0.4) |
+| R3 "What this map does and doesn't tell you" panel | Built (v0.4), not yet tested; text in docs/LIMITS.md, shown on load, reopen from the Layers panel |
 | R4 Sources and licenses | DATA_SOURCES.md filled in; credits shown in the app |
 
-Roadmap: v0.1 vectors and popups (done), v0.2 basemaps, rainfall, local imagery (done), v0.3 swipe comparison, v0.4 limits panel, v1.0 tests, documentation and deployment. See RELEASE_LOG.md.
+Roadmap: v0.1 vectors and popups (done), v0.2 basemaps, rainfall, local imagery (done), v0.3 swipe comparison (done), v0.4 limits panel (built, untested), v1.0 tests, documentation and deployment. See RELEASE_LOG.md.
 
 ## Run it locally
 
@@ -42,7 +42,7 @@ You need Python 3 with `geopandas`, `shapely` and `rasterio`. Imagery tiling als
 ```
 scripts/     data prep, one script per step (rerunnable)
 data/raw/    original inputs; never edited, not committed
-docs/        the website (index.html, app.js, style.css)
+docs/        the website (index.html, app.js, style.css, LIMITS.md)
 docs/data/   generated GeoJSON (committed)
 docs/tiles/  local Planet tiles (never committed)
 ```
@@ -74,7 +74,7 @@ This map describes what happened in July 2026. It is not a forecast. The USGS ha
 
 This project was built with an AI coding assistant (Claude, by Anthropic). The author directed the work, supplied all data, ran every script on the real data, and reviews the code.
 
-Checked so far: the vector script and the map ran locally on the author's data; the rainfall output matches the report (valid time 00:00 UTC July 23, window peak 0.89 in against the report's 0.8 to 0.9 in).
+Checked so far: the vector script, the map and the imagery swipe ran locally on the author's data; the rainfall output matches the report (valid time 00:00 UTC July 23, window peak 0.89 in against the report's 0.8 to 0.9 in).
 
 Not independently verified: the 10-feature popup test (R2) and imagery swipe (R1) have no automated tests yet (planned for v1.0); NOAA and USGS license terms still need confirming on their pages; positional accuracy of the mapped features and of the hazard model was not assessed; the code has not been checked for accessibility with assistive technology.
 

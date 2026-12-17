@@ -343,3 +343,49 @@ map.on('click', (e) => {
 map.on('mousemove', (e) => {
   map.getCanvas().style.cursor = featuresAt(e.point).length ? 'pointer' : '';
 });
+
+// ---- "What this map does and doesn't tell you" (requirement R3) ----
+// The text lives in LIMITS.md, so the app and the repository share one copy. Only a small
+// part of Markdown is understood: "# title", "## heading", "- bullet", and plain paragraphs.
+const limits = document.getElementById('limits');
+const limitsBody = document.getElementById('limits-body');
+
+function renderLimits(markdown) {
+  limitsBody.replaceChildren();
+  let list = null;
+  markdown.split('\n').forEach((raw) => {
+    const line = raw.trim();
+    if (!line) {
+      list = null;
+    } else if (line.startsWith('# ')) {
+      document.getElementById('limits-title').textContent = line.slice(2);
+    } else if (line.startsWith('## ')) {
+      list = null;
+      const h = document.createElement('h3');
+      h.textContent = line.slice(3);
+      limitsBody.append(h);
+    } else if (line.startsWith('- ')) {
+      if (!list) {
+        list = document.createElement('ul');
+        limitsBody.append(list);
+      }
+      const li = document.createElement('li');
+      li.textContent = line.slice(2);
+      list.append(li);
+    } else {
+      list = null;
+      const p = document.createElement('p');
+      p.textContent = line;
+      limitsBody.append(p);
+    }
+  });
+}
+
+// Open on every load. If LIMITS.md cannot be fetched, the short fallback text in index.html shows.
+fetch('LIMITS.md')
+  .then((res) => (res.ok ? res.text() : Promise.reject(new Error(res.status))))
+  .then(renderLimits)
+  .catch(() => {})
+  .finally(() => limits.showModal());
+
+document.getElementById('about-btn').addEventListener('click', () => limits.showModal());
