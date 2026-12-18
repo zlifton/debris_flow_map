@@ -7,7 +7,7 @@
 ## What was observed, and how
 - SH-21, mileposts 102.8 to 103.8: IGS staff mapped the deposits on July 23, 2026, the day after the July 22 storm, from field observations and aerial photographs. About 2 km of highway was covered by up to 2 m of saturated debris.
 - Grandjean area: this area was not visited. The debris-flow paths there come only from interpreting Planet satellite imagery. They show where flows ran, not how thick or how far the deposits spread. No deposit polygons exist for this area, including the campground.
-- Imagery dates: July 11, 2026 (before the debris flows), July 20, and July 24. The images cover the Grandjean area, not the SH-21 site, which was mapped on the ground.
+- Imagery dates: July 11, 2026 (before the debris flows), July 20, and July 24. The image comparison shows reduced-size JPEG copies of Planet images for the Grandjean area only. The original imagery is not distributed, and the SH-21 site, which was mapped on the ground, is not covered.
 - The report describes flows from rain events on July 17, July 22 and July 24. The path and deposit data have no event or date field, so a feature cannot be tied to a single storm from this map.
 - Paths drawn from satellite imagery can miss small flows. Their positional accuracy was not assessed.
 

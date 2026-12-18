@@ -44,6 +44,13 @@ LABELS = {  # wording follows Staff Report 26-04
     "20260724": "Jul 24, 2026 (post-event)",
 }
 
+# Planet told the author (December 2026) that the original imagery cannot be displayed
+# on the map, so this tile step is switched off. Static JPEG copies are made by
+# 05_grandjean_jpegs.py instead. Set ENABLED = True only for private experiments.
+ENABLED = False
+if not ENABLED:
+    sys.exit("03_imagery.py is switched off (see ENABLED in the script).")
+
 # Find a way to run gdal2tiles: on PATH, or through the GDAL Python package.
 found = shutil.which("gdal2tiles.py") or shutil.which("gdal2tiles")
 if importlib.util.find_spec("osgeo_utils"):

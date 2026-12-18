@@ -1,0 +1,27 @@
+{
+  "width": 1599,
+  "height": 1373,
+  "bounds": [
+    -115.23218,
+    44.13764,
+    -115.08724,
+    44.22779
+  ],
+  "images": [
+    {
+      "file": "images/grandjean/planet-20260711.jpg",
+      "label": "Jul 11, 2026 (pre-event)",
+      "date": "2026-07-11"
+    },
+    {
+      "file": "images/grandjean/planet-20260720.jpg",
+      "label": "Jul 20, 2026",
+      "date": "2026-07-20"
+    },
+    {
+      "file": "images/grandjean/planet-20260724.jpg",
+      "label": "Jul 24, 2026 (post-event)",
+      "date": "2026-07-24"
+    }
+  ]
+}

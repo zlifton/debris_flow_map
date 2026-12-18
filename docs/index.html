@@ -26,6 +26,7 @@
       <h1>SH-21 debris flows, July 2026</h1>
       <p class="hint">Click a feature to see its attributes.</p>
       <button id="about-btn" type="button">What this map does and doesn't tell you</button>
+      <button id="compare-btn" type="button" hidden>Compare Grandjean satellite images</button>
       <div id="layers"></div>
       <p id="status" role="status"></p>
     </details>
@@ -36,6 +37,23 @@
       <p>This map is a post-event description of July 2026 debris flows, not a forecast. The data are provided as is and are general information only, not for site-specific investigations. The full text could not be loaded; read LIMITS.md in the project folder.</p>
     </div>
     <form method="dialog"><button autofocus>Close and view the map</button></form>
+  </dialog>
+  <dialog id="imagery" aria-labelledby="imagery-title">
+    <h2 id="imagery-title">Grandjean area: satellite images over time</h2>
+    <div class="img-pickers">
+      <label>Left image <select id="img-left-pick"></select></label>
+      <label>Right image <select id="img-right-pick"></select></label>
+    </div>
+    <div id="img-stage">
+      <img id="img-left" alt="">
+      <img id="img-right" alt="">
+      <div id="img-divider" aria-hidden="true"><span class="handle"></span></div>
+    </div>
+    <label class="img-swipe">Swipe position (left image on the left, right image on the right)
+      <input type="range" id="img-swipe" min="0" max="100" step="1" value="50">
+    </label>
+    <p class="credit">Imagery &copy; 2026 Planet Labs Inc. Planet Team, 2026, Planet Application Program Interface: In Space for Life on Earth. San Francisco, CA. https://api.planet.com. Reduced-size JPEG copies, Grandjean area only.</p>
+    <form method="dialog"><button>Close</button></form>
   </dialog>
   <noscript>This map needs JavaScript.</noscript>
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>

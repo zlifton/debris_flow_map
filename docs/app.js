@@ -227,7 +227,11 @@ SITES.forEach((site) => {
 sites.append(sitesLegend, siteRow);
 panel.prepend(sites);
 
-// ---- Imagery (local only) ----
+// ---- Imagery tiles (SWITCHED OFF) ----
+// Planet told the author the original imagery cannot be displayed on the map, so the tile
+// swipe below is kept in the code but not used. The static JPEG comparison at the end of
+// this file replaces it. Set to true only for private experiments with local tiles.
+const SHOW_PLANET_TILES = false;
 // tiles/imagery.json is written by scripts/03_imagery.py. If it is missing (for example on a
 // public build) this section simply does not appear.
 // Two pickers: left image and right image. With both set, a swipe line splits the view.
@@ -319,7 +323,7 @@ async function loadImagery() {
 if (window.innerWidth < 700) document.getElementById('panel').open = false;
 
 map.on('load', () => {
-  loadImagery();
+  if (SHOW_PLANET_TILES) loadImagery();
   LAYERS.forEach((layer, index) => {
     if (layer.on) ensureLayer(layer, index).catch((err) => showError(layer, err));
   });
@@ -422,3 +426,64 @@ fetch('LIMITS.md')
   .finally(() => limits.showModal());
 
 document.getElementById('about-btn').addEventListener('click', () => limits.showModal());
+
+// ---- Grandjean image comparison: static JPEGs in a popup ----
+// scripts/05_grandjean_jpegs.py clips every image to the same frame, so the pictures line up
+// pixel for pixel and can simply be stacked. images/grandjean/images.json lists them.
+// If that file is missing, the button stays hidden.
+const compareBtn = document.getElementById('compare-btn');
+const imageryDialog = document.getElementById('imagery');
+
+async function setupGrandjeanCompare() {
+  let info;
+  try {
+    const res = await fetch('images/grandjean/images.json');
+    if (!res.ok) return;
+    info = await res.json();
+  } catch (err) {
+    return;
+  }
+  const stage = document.getElementById('img-stage');
+  stage.style.aspectRatio = `${info.width} / ${info.height}`;
+  stage.style.maxWidth = `calc(65vh * ${info.width / info.height})`; // keep the whole picture on screen
+
+  const leftPick = document.getElementById('img-left-pick');
+  const rightPick = document.getElementById('img-right-pick');
+  const leftImg = document.getElementById('img-left');
+  const rightImg = document.getElementById('img-right');
+  const slider = document.getElementById('img-swipe');
+  const divider = document.getElementById('img-divider');
+  info.images.forEach((i) => {
+    leftPick.add(new Option(i.label, i.file));
+    rightPick.add(new Option(i.label, i.file));
+  });
+  rightPick.selectedIndex = info.images.length - 1; // default: first image vs last image
+
+  function setSwipe(percent) {
+    rightImg.style.clipPath = `inset(0 0 0 ${percent}%)`; // hide the right image left of the line
+    divider.style.left = `${percent}%`;
+  }
+  function update() {
+    leftImg.src = leftPick.value;
+    rightImg.src = rightPick.value;
+    leftImg.alt = `Satellite image of the Grandjean area, ${leftPick.selectedOptions[0].text}`;
+    rightImg.alt = `Satellite image of the Grandjean area, ${rightPick.selectedOptions[0].text}`;
+    setSwipe(Number(slider.value));
+  }
+  leftPick.addEventListener('change', update);
+  rightPick.addEventListener('change', update);
+  slider.addEventListener('input', () => setSwipe(Number(slider.value)));
+  divider.addEventListener('pointerdown', (e) => divider.setPointerCapture(e.pointerId));
+  divider.addEventListener('pointermove', (e) => {
+    if (!divider.hasPointerCapture(e.pointerId)) return;
+    const box = stage.getBoundingClientRect();
+    const percent = Math.min(100, Math.max(0, ((e.clientX - box.left) / box.width) * 100));
+    slider.value = percent;
+    setSwipe(percent);
+  });
+
+  update();
+  compareBtn.hidden = false;
+  compareBtn.addEventListener('click', () => imageryDialog.showModal());
+}
+setupGrandjeanCompare();

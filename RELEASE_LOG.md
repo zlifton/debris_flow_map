@@ -30,3 +30,10 @@
 - Scope note: the raster supplied is the provisional initial-assessment 6-class dNBR product, not the final BAER soil burn severity map. The layer is labeled "provisional satellite estimate" and LIMITS.md says so.
 - Class names are not applied until confirmed from the raster legend; the script stops instead of guessing.
 - Not yet run or tested.
+
+## v0.6 (in progress) - 2026-12-18
+- Scope change: Planet told the author the original GeoTIFFs cannot be displayed on the map; screenshots or JPEG images are allowed. The tile-based swipe is switched off (SHOW_PLANET_TILES = false in app.js; ENABLED = False in 03_imagery.py), and the code is kept.
+- Added scripts/05_grandjean_jpegs.py: clips every Planet image to one shared Grandjean frame and saves matching JPEGs plus images.json in docs/images/grandjean/.
+- Added a "Compare Grandjean satellite images" popup with left and right pickers and a swipe slider (drag or keyboard).
+- LIMITS.md, README.md and DATA_SOURCES.md updated.
+- Not yet run or tested.
