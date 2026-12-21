@@ -1,8 +1,8 @@
-# debris_flow_map
+# Debris Flow Map
 
 An interactive web map of the July 2026 post-wildfire debris flows along State Highway 21 (SH-21) near Grandjean, Idaho. It is built from Idaho Geological Survey Staff Report 26-04 (Lifton, 2026) and is a portfolio project that demonstrates product practice for a geohazard map.
 
-**Named user:** a highway maintenance engineer or emergency manager responsible for the SH-21 corridor after a wildfire. They need to see where debris flows ran, how conditions changed from before the fire to after the event, and how far to trust what the map shows.
+**Target user:** a highway maintenance engineer or emergency manager responsible for the SH-21 corridor after a wildfire. They need to see where debris flows ran, how conditions changed from before the fire to after the event.
 
 ## What the map shows
 
@@ -24,7 +24,7 @@ Click any feature for its attributes. Basemaps: OpenTopoMap (default), OpenStree
 |---|---|
 | R1 Compare imagery at a site | Static JPEG comparison of the Grandjean area built (v0.6), not yet tested; the tile swipe is switched off |
 | R2 Attribute popups | Implemented; formal 10-feature check planned for v1.0 |
-| R3 "What this map does and doesn't tell you" panel | Built (v0.4), not yet tested; text in docs/LIMITS.md, shown on load, reopen from the Layers panel |
+| R3 Disclaimer panel describing what the map shows | Built (v0.4), tested; text in docs/LIMITS.md, shown on load, reopen from the Layers panel |
 | R4 Sources and licenses | DATA_SOURCES.md filled in; credits shown in the app |
 
 Roadmap: v0.1 vectors and popups (done), v0.2 basemaps, rainfall, local imagery (done), v0.3 swipe comparison (done), v0.4 limits panel (done), v0.5 burn severity layer (done), v0.6 static Grandjean image comparison, v1.0 tests, documentation and deployment. See RELEASE_LOG.md.
@@ -75,12 +75,15 @@ This map describes what happened in July 2026. It is not a forecast. The USGS ha
 
 ## AI-use disclosure
 
-This project was built with an AI coding assistant (Claude, by Anthropic). The author directed the work, supplied all data, ran every script on the real data, and reviews the code.
+This project was built with an AI coding assistant (Claude, by Anthropic). The author directed the work, supplied all data, ran every script on the real data, reviewed the code, and iterated changes.
 
 Checked so far: the vector script, the map and the imagery swipe ran locally on the author's data; the rainfall output matches the report (valid time 00:00 UTC July 23, window peak 0.89 in against the report's 0.8 to 0.9 in).
 
-Not independently verified: the 10-feature popup test (R2) and imagery swipe (R1) have no automated tests yet (planned for v1.0); NOAA and USGS license terms still need confirming on their pages; positional accuracy of the mapped features and of the hazard model was not assessed; the code has not been checked for accessibility with assistive technology.
+Not independently verified: the 10-feature popup test (R2) and imagery swipe (R1) have no automated tests yet (planned for v1.0); positional accuracy of the mapped features and of the hazard model was not assessed; the code has not been checked for accessibility with assistive technology.
 
 ## Credits
 
-Lifton, Z.M., 2026, July 2026 Post-Wildfire Debris Flows Impacting SH-21 near Grandjean, Idaho: Idaho Geological Survey Staff Report 26-04. King, J.M., Kostelnik, J., and Kean, J.W., 2025, 2024 Post-Wildfire Debris-Flow Hazard Assessments: USGS data release, https://doi.org/10.5066/P13GTMAX. NOAA Multi-Radar/Multi-Sensor System, https://registry.opendata.aws/noaa-mrms-pds. Basemaps: OpenStreetMap contributors, OpenTopoMap (CC-BY-SA), USGS The National Map.
+Lifton, Z.M., 2026, July 2026 Post-Wildfire Debris Flows Impacting SH-21 near Grandjean, Idaho: Idaho Geological Survey Staff Report 26-04. 
+King, J.M., Kostelnik, J., and Kean, J.W., 2025, 2024 Post-Wildfire Debris-Flow Hazard Assessments: USGS data release, https://doi.org/10.5066/P13GTMAX. 
+NOAA Multi-Radar/Multi-Sensor System, https://registry.opendata.aws/noaa-mrms-pds. 
+Basemaps: OpenStreetMap contributors, OpenTopoMap (CC-BY-SA), USGS The National Map.
