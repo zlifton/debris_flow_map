@@ -22,9 +22,9 @@ Click any feature for its attributes. Basemaps: OpenTopoMap (default), OpenStree
 
 | Requirement | State |
 |---|---|
-| R1 Compare imagery at a site | Static JPEG comparison of the Grandjean area built (v0.6), not yet tested; the tile swipe is switched off |
+| R1 Compare imagery at a site | Static JPEG comparison of the Grandjean area built (v0.6), tested on desktop and works correctly; the tile swipe is switched off |
 | R2 Attribute popups | Implemented; formal 10-feature check planned for v1.0 |
-| R3 Disclaimer panel describing what the map shows | Built (v0.4), tested; text in docs/LIMITS.md, shown on load, reopen from the Layers panel |
+| R3 Disclaimer panel describing what the map shows | Built (v0.4), tested on desktop and works correctly; text in docs/LIMITS.md, shown on load, reopen from the Layers panel |
 | R4 Sources and licenses | DATA_SOURCES.md filled in; credits shown in the app |
 
 Roadmap: v0.1 vectors and popups (done), v0.2 basemaps, rainfall, local imagery (done), v0.3 swipe comparison (done), v0.4 limits panel (done), v0.5 burn severity layer (done), v0.6 static Grandjean image comparison, v1.0 tests, documentation and deployment. See RELEASE_LOG.md.
